@@ -1,4 +1,4 @@
-# Catat Laris (versi awal, toko sembako)
+# KasirPay (versi awal, toko sembako)
 
 Aplikasi kasir web (bisa dipasang di HP) dengan APK lewat Capacitor. Nama masih sementara.
 
@@ -15,7 +15,7 @@ Data hanya tersimpan di perangkat. Kunci masa gratis hanya di perangkat, jadi bi
 - `npm run web`, lalu buka http://localhost:8080
 
 ## APK
-GitHub → Actions → APK → unduh `catat-laris-apk`. Ini APK uji (debug): pemasangan versi baru mungkin perlu hapus yang lama dulu, jadi unduh cadangan sebelum memperbarui. APK Play Store perlu kunci tanda tangan tetap.
+GitHub → Actions → APK → unduh `kasirpay-apk`. Ini APK uji (debug): pemasangan versi baru mungkin perlu hapus yang lama dulu, jadi unduh cadangan sebelum memperbarui. APK Play Store perlu kunci tanda tangan tetap.
 
 ## Firebase (nanti)
 1. Buat proyek di console.firebase.google.com.

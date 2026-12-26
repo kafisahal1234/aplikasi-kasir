@@ -2,7 +2,7 @@
 // cukup buat adapter lain dengan bentuk yang sama: { baca(), tulis(data) }.
 export const kosong = () => ({ versi: 1, usaha: null, barang: [], transaksi: [], biaya: [], tutupKas: [] });
 
-export function adapterLokal(storage, kunci = 'catatlaris-v1') {
+export function adapterLokal(storage, kunci = 'kasirpay-v1') {
   return {
     baca() {
       const raw = storage.getItem(kunci);

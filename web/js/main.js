@@ -29,7 +29,7 @@ akar.addEventListener('click', (e) => {
   if (isi) { const u = document.getElementById('uang'); u.value = isi.dataset.isi; u.dispatchEvent(new Event('input', { bubbles: true })); return; }
   if (e.target.closest('[data-unduh]')) {
     const isi = JSON.stringify(app.data());
-    const nama = `cadangan-catatlaris-${new Date().toISOString().slice(0, 10)}.json`;
+    const nama = `cadangan-kasirpay-${new Date().toISOString().slice(0, 10)}.json`;
     const P = window.Capacitor?.isNativePlatform?.() ? window.Capacitor.Plugins : null;
     if (P) { // APK: tulis berkas lalu buka menu Bagikan
       P.Filesystem.writeFile({ path: nama, data: isi, directory: 'CACHE', encoding: 'utf8' })

@@ -143,7 +143,7 @@ export function buatApp(adapter, { kini = () => Date.now() } = {}) {
   const kosongkan = (teks) => `<p class="kosong">${teks}</p>`;
 
   const layar = {
-    mulai: () => `<section class="pembuka"><div class="logo">${ikon('shop')}</div><h1>Catat Laris</h1><p>Jualan tercatat, untung kelihatan, bon tidak terlupa.</p>${tombol('ke', 'Mulai', 'utama putih', 'data-layar="pilih"')}</section>`,
+    mulai: () => `<section class="pembuka"><div class="logo">${ikon('shop')}</div><h1>KasirPay</h1><p>Jualan tercatat, untung kelihatan, bon tidak terlupa.</p>${tombol('ke', 'Mulai', 'utama putih', 'data-layar="pilih"')}</section>`,
     pilih: () => `${kepala('Usaha Anda apa?', 'Langkah 1 dari 2', 'mulai')}<main>${Object.entries(JENIS).map(([id, j]) => `<button type="button" class="pilihan ${ui.jenis === id ? 'aktif' : ''}" aria-pressed="${ui.jenis === id}" data-a="jenis" data-id="${id}"><i style="background:${j.p}">${ikon(j.ikon)}</i><b>${j.nama}</b></button>`).join('')}${tombol('ke', 'Lanjut', 'utama', 'data-layar="daftar"')}</main>`,
     daftar: () => `${kepala('Daftar', 'Langkah 2 dari 2. Gratis 1 bulan.', 'pilih')}<main><form data-f="daftar" class="kartu">${kolom('usaha', 'Nama usaha', 'required maxlength="40"')}${kolom('pemilik', 'Nama Anda', 'maxlength="40"')}<button class="utama">Simpan dan mulai</button></form><p class="kecil">Versi ini menyimpan data di HP ini saja, belum memakai akun Google.</p></main>`,
     beranda: () => {
