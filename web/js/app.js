@@ -22,10 +22,10 @@ const BANTUAN = {
   bon: ['Buku bon', ['Semua pembeli yang belum lunas ada di sini.', 'Isi jumlah yang dibayar, boleh sebagian.']],
   rekap: ['Rekap', ['Laba = untung barang yang uangnya sudah diterima, dikurangi biaya.', 'Catat biaya seperti bensin atau plastik supaya laba sesuai.']],
   kas: ['Tutup kas', ['Hitung uang di laci, lalu isi jumlahnya.', 'Aplikasi mencocokkan dengan catatan hari ini.']],
-  akun: ['Akun dan data', ['Data tersimpan di HP ini saja. Unduh cadangan secara rutin.', 'Menghapus data browser ikut menghapus catatan.']],
+  akun: ['Akun dan data', ['Kalau masuk dengan Google, data tersimpan di akun Anda dan bisa dibuka di HP lain.', 'Tanpa sinyal tetap bisa mencatat.', 'Unduh cadangan sesekali.']],
 };
 
-export function buatApp(adapter, { kini = () => Date.now() } = {}) {
+export function buatApp(adapter, { kini = () => Date.now(), akun = null } = {}) {
   let data = adapter.baca();
   const ui = { layar: data.usaha ? 'beranda' : 'mulai', jenis: 'sembako', keranjang: [], bantuan: false, pesan: '', edit: null, tahun: 1, hasil: null, cari: '' };
   const simpan = () => adapter.tulis(data);
@@ -127,7 +127,7 @@ export function buatApp(adapter, { kini = () => Date.now() } = {}) {
     pulihkan: ({ teks }) => {
       let o; try { o = JSON.parse(teks); } catch { o = null; }
       if (!cekCadangan(o)) { ui.pesan = 'Berkas cadangan tidak dikenali.'; return; }
-      data = o; simpan(); ui.keranjang = []; ui.pesan = 'Data dipulihkan.'; ui.layar = 'beranda';
+      Object.assign(data, o); simpan(); ui.keranjang = []; ui.pesan = 'Data dipulihkan.'; ui.layar = 'beranda';
     },
   };
 
@@ -145,7 +145,7 @@ export function buatApp(adapter, { kini = () => Date.now() } = {}) {
   const layar = {
     mulai: () => `<section class="pembuka"><div class="logo">${ikon('shop')}</div><h1>KasirPay</h1><p>Jualan tercatat, untung kelihatan, bon tidak terlupa.</p>${tombol('ke', 'Mulai', 'utama putih', 'data-layar="pilih"')}</section>`,
     pilih: () => `${kepala('Usaha Anda apa?', 'Langkah 1 dari 2', 'mulai')}<main>${Object.entries(JENIS).map(([id, j]) => `<button type="button" class="pilihan ${ui.jenis === id ? 'aktif' : ''}" aria-pressed="${ui.jenis === id}" data-a="jenis" data-id="${id}"><i style="background:${j.p}">${ikon(j.ikon)}</i><b>${j.nama}</b></button>`).join('')}${tombol('ke', 'Lanjut', 'utama', 'data-layar="daftar"')}</main>`,
-    daftar: () => `${kepala('Daftar', 'Langkah 2 dari 2. Gratis 1 bulan.', 'pilih')}<main><form data-f="daftar" class="kartu">${kolom('usaha', 'Nama usaha', 'required maxlength="40"')}${kolom('pemilik', 'Nama Anda', 'maxlength="40"')}<button class="utama">Simpan dan mulai</button></form><p class="kecil">Versi ini menyimpan data di HP ini saja, belum memakai akun Google.</p></main>`,
+    daftar: () => `${kepala('Daftar', 'Langkah 2 dari 2. Gratis 1 bulan.', 'pilih')}<main><form data-f="daftar" class="kartu">${kolom('usaha', 'Nama usaha', 'required maxlength="40"')}${kolom('pemilik', 'Nama Anda', `maxlength="40" value="${esc(akun?.nama ?? '')}"`)}<button class="utama">Simpan dan mulai</button></form><p class="kecil">${akun ? `Masuk sebagai ${esc(akun.email)}. Data tersimpan di akun ini.` : 'Data disimpan di HP ini saja.'}</p></main>`,
     beranda: () => {
       const h = hariIni(), tipis = menipis(data), sisa = sisaGratis(data.usaha.mulai, kini());
       const menu = [['jual', 'cart', 'Jual'], ['barang', 'box', 'Barang'], ['bon', 'book', 'Bon'], ['rekap', 'chart', 'Rekap'], ['kas', 'cash', 'Tutup kas'], ['paket', 'cal', 'Paket']];
@@ -190,11 +190,13 @@ ${kolom('nama', 'Nama pembeli (kalau bon)', 'maxlength="40"')}<button class="gar
     },
     kas: () => { const h = hariIni(); return `${kepala('Tutup kas', 'Cocokkan uang di laci', 'beranda')}<main><div class="kartu"><div class="antara"><span>Uang masuk hari ini</span><b>${rupiah(h.masuk)}</b></div><div class="antara"><span>Biaya hari ini</span><b>${rupiah(h.biaya)}</b></div></div><form data-f="tutupKas" class="kartu">${uangKolom('modal', 'Uang modal di laci saat buka')}${uangKolom('hitung', 'Uang di laci sekarang', 'required')}<button class="utama">Cocokkan</button></form></main>${nav()}`; },
     paket: () => `${kepala('Pilih paket', terkunci() ? 'Masa gratis sudah habis' : 'Gratis dulu 1 bulan', 'beranda')}<main><span class="promo">Harga promo</span><div class="tahun">${Object.entries(DISKON).map(([n, d]) => `<button type="button" data-a="tahun" data-n="${n}" class="${ui.tahun === Number(n) ? 'aktif' : ''}"><b>${n} tahun</b><small>${d ? `hemat ${d}%` : 'biasa'}</small></button>`).join('')}</div>${PAKET.map((p) => `<div class="baris"><div><b>${p.nama}</b><small>${p.ket}</small></div><div class="kanan"><b>${rupiah(hargaPaket(p.harga, ui.tahun))}</b><small>${ui.tahun === 1 ? 'per tahun' : `untuk ${ui.tahun} tahun`}</small></div></div>`).join('')}<p class="kecil">Pembayaran paket belum bisa dilakukan di versi ini.</p></main>${nav()}`,
-    akun: () => `${kepala('Akun', data.usaha.pemilik || data.usaha.nama, 'beranda')}<main><div class="kartu"><h2>Cadangan data</h2><p>Catatan tersimpan di HP ini saja. Unduh cadangan secara rutin.</p><button type="button" class="utama" data-unduh>Unduh cadangan</button><label class="garis berkas">Pulihkan dari berkas<input type="file" accept="application/json" data-pulih hidden></label></div>${tombol('ke', 'Lihat paket', 'garis', 'data-layar="paket"')}</main>${nav()}`,
+    akun: () => `${kepala('Akun', data.usaha.pemilik || data.usaha.nama, 'beranda')}<main>${akun ? `<div class="kartu"><h2>Akun Google</h2><p>${esc(akun.email)}</p><small>Tanpa sinyal tetap bisa mencatat. Data terkirim sendiri saat online.</small><button type="button" class="garis" data-keluar>Keluar</button></div>` : ''}<div class="kartu"><h2>Cadangan data</h2><p>${akun ? 'Simpan salinan data sesekali.' : 'Catatan tersimpan di HP ini saja. Unduh cadangan secara rutin.'}</p><button type="button" class="utama" data-unduh>Unduh cadangan</button><label class="garis berkas">Pulihkan dari berkas<input type="file" accept="application/json" data-pulih hidden></label></div>${tombol('ke', 'Lihat paket', 'garis', 'data-layar="paket"')}</main>${nav()}`,
   };
 
   return {
     ui,
+    // data berubah dari HP lain: buang isi keranjang yang barangnya sudah tidak ada
+    segarkan() { if (!data.usaha && ui.layar === 'beranda') ui.layar = 'mulai'; ui.keranjang = ui.keranjang.filter((k) => data.barang.some((b) => b.id === k.id)); },
     data: () => data,
     tema,
     aksi(nama, arg = {}) { ui.pesan = ''; if (nama !== 'bantuan') ui.bantuan = false; if (Object.hasOwn(aksi, nama)) aksi[nama](arg); },

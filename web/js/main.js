@@ -1,9 +1,10 @@
 import { buatApp } from './app.js';
 import { adapterLokal } from './store.js';
+import { konfigurasi, sambungkan } from './awan.js';
 import { rupiah, angka } from './logic.js';
 
 const akar = document.getElementById('app');
-const app = buatApp(adapterLokal(localStorage));
+let app = null, awan = null;
 let layarLalu = '';
 
 function gambar() {
@@ -25,6 +26,9 @@ function jalankan(nama, arg) {
 }
 
 akar.addEventListener('click', (e) => {
+  if (e.target.closest('[data-masuk]')) { awan.masukGoogle().catch((x) => { if (x.code !== 'auth/popup-closed-by-user') alert(navigator.onLine ? 'Belum bisa masuk. Coba lagi, atau buka lewat Safari atau Chrome.' : 'Masuk pertama kali perlu sinyal.'); }); return; }
+  if (e.target.closest('[data-keluar]')) { if (confirm(navigator.onLine ? 'Keluar dari akun ini?' : 'Tanpa sinyal: catatan yang belum terkirim menunggu sampai Anda masuk lagi. Keluar?')) awan.keluarAkun(); return; }
+  if (!app) return;
   const isi = e.target.closest('[data-isi]');
   if (isi) { const u = document.getElementById('uang'); u.value = isi.dataset.isi; u.dispatchEvent(new Event('input', { bubbles: true })); return; }
   if (e.target.closest('[data-unduh]')) {
@@ -63,13 +67,35 @@ akar.addEventListener('change', async (e) => {
 // Alat scan bertindak seperti keyboard: kalau tidak sedang mengetik, tangkap di layar Jual.
 let kode = '', terakhir = 0;
 document.addEventListener('keydown', (e) => {
-  if (app.ui.layar !== 'jual' || e.target.matches('input') || e.ctrlKey || e.metaKey) return;
+  if (app?.ui.layar !== 'jual' || e.target.matches('input') || e.ctrlKey || e.metaKey) return;
   if (Date.now() - terakhir > 100) kode = '';
   terakhir = Date.now();
   if (e.key === 'Enter' && kode.length > 2) { e.preventDefault(); const q = kode; kode = ''; jalankan('scan', { q }); }
   else if (e.key.length === 1) kode += e.key;
 });
 
-gambar();
+const pesanLayar = (isi) => { akar.innerHTML = `<section class="pembuka"><h1>KasirPay</h1>${isi}</section>`; };
+async function mulai() {
+  const config = await konfigurasi();
+  if (!config) { app = buatApp(adapterLokal(localStorage)); gambar(); return; } // tanpa Firebase: simpan di HP
+  pesanLayar('<p>Memuat...</p>');
+  try {
+    awan = await sambungkan(config, {
+      masuk(adapter, u) {
+        awan.pindahkanLokal(adapter);
+        app = buatApp(adapter, { akun: { nama: u.displayName ?? '', email: u.email ?? '' } });
+        layarLalu = ''; gambar();
+      },
+      keluar() { app = null; pesanLayar('<p>Jualan tercatat, untung kelihatan, bon tidak terlupa.</p><button type="button" class="utama putih" data-masuk>Masuk dengan Google</button>'); },
+      // jangan gambar ulang saat orang sedang mengetik
+      ubah() { if (app) { app.segarkan(); if (!akar.querySelector('input:focus')) gambar(); } },
+      galat(e) { console.error(e); alert('Data belum bisa disinkronkan. Periksa aturan Firestore atau sinyal.'); },
+    });
+  } catch (e) {
+    console.error(e);
+    pesanLayar('<p>Belum bisa memuat. Sambungkan internet sekali, lalu buka lagi.</p>');
+  }
+}
+mulai();
 if ('serviceWorker' in navigator && !window.Capacitor) navigator.serviceWorker.register('sw.js').catch(() => {});
 navigator.storage?.persist?.();
