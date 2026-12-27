@@ -4,12 +4,17 @@ import { kosong, adapterLokal } from './store.js';
 import { KOLEKSI, potret, perubahan } from './sinkron.js';
 import { SDK } from './versi.js';
 
+// firebase-config.json dipakai di GitHub Pages; init.json dipakai di Firebase Hosting.
+// Konfigurasi web Firebase memang boleh terlihat publik; yang menjaga data adalah firestore.rules.
 export async function konfigurasi() {
-  try {
-    const r = await fetch('/__/firebase/init.json');
-    const c = r.ok ? await r.json() : null;
-    return c?.apiKey && c?.projectId ? c : null;
-  } catch { return null; }
+  for (const url of ['firebase-config.json', '/__/firebase/init.json']) {
+    try {
+      const r = await fetch(url);
+      const c = r.ok ? await r.json() : null;
+      if (c?.apiKey && c?.projectId) return c;
+    } catch { /* coba berikutnya */ }
+  }
+  return null;
 }
 
 export async function sambungkan(config, { masuk, keluar, ubah, galat }) {

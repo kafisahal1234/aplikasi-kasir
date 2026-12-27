@@ -1,7 +1,7 @@
 // Simpan berkas aplikasi supaya tetap jalan tanpa sinyal.
-const CACHE = 'kasirpay-v2';
+const CACHE = 'kasirpay-v3';
 const SDK = 'https://www.gstatic.com/firebasejs/13.5.1';
-const BERKAS = ['./', 'index.html', 'css/app.css', 'js/main.js', 'js/app.js', 'js/store.js', 'js/logic.js', 'js/icons.js', 'js/awan.js', 'js/sinkron.js', 'js/versi.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png'];
+const BERKAS = ['./', 'index.html', 'css/app.css', 'js/main.js', 'js/app.js', 'js/store.js', 'js/logic.js', 'js/icons.js', 'js/awan.js', 'js/sinkron.js', 'js/versi.js', 'firebase-config.json', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png'];
 // Hanya ada saat dipasang di Firebase Hosting; kegagalan di sini tidak boleh menggagalkan pemasangan.
 const TAMBAHAN = ['/__/firebase/init.json', `${SDK}/firebase-app.js`, `${SDK}/firebase-auth.js`, `${SDK}/firebase-firestore.js`];
 self.addEventListener('install', (e) => e.waitUntil(caches.open(CACHE).then((c) => c.addAll(BERKAS).then(() => Promise.allSettled(TAMBAHAN.map((u) => c.add(u))))).then(() => self.skipWaiting())));
